@@ -9,6 +9,7 @@ const DESTS = [
 const INTERESTS = ['Adventure', 'Nature', 'Beaches', 'Food', 'Shopping', 'Historical places', 'Culture', 'Photography', 'Nightlife']
 const STYLES = ['Budget', 'Standard', 'Luxury', 'Family', 'Solo', 'Backpacker']
 const fmt = (n, c = 'INR') => new Intl.NumberFormat('en-IN', { style: 'currency', currency: c, maximumFractionDigits: 0 }).format(n || 0)
+const API = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const EMPTY = { destination: '', departure_date: '', return_date: '', budget: '', currency: 'INR', travelers: 1, interests: [], travel_style: 'Standard', notes: '' }
 
 export default function App() {
@@ -22,7 +23,7 @@ export default function App() {
   const generate = async () => {
     setLoading(true); setError(''); setSaveMsg('')
     try {
-      const res = await fetch('/api/itinerary/generate', {
+      const res = await fetch(`${API}/api/itinerary/generate`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, budget: Number(form.budget), travelers: Number(form.travelers) }),
       })
@@ -35,7 +36,7 @@ export default function App() {
 
   const save = async () => {
     try {
-      const res = await fetch('/api/trips', {
+      const res = await fetch(`${API}/api/trips`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ destination: result.destination, travel_dates: { from: form.departure_date, to: form.return_date }, preferences: form, itinerary: result }),
       })
